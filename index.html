@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>_</title>
+    <style>
+        body {
+            background-color: #000000;
+            color: #d3d3d3;
+            font-family: 'Courier New', Courier, monospace;
+            margin: 0;
+            padding: 16px;
+            height: 100vh;
+            overflow: hidden; /* スクロールバーを隠し、完全な閉鎖空間を作る */
+        }
+        
+        .cursor {
+            font-size: 1.5rem;
+            font-weight: bold;
+            animation: blink 1.2s step-end infinite;
+        }
+
+        /* 点滅アニメーションの論理定義 */
+        @keyframes blink {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="cursor">_</div>
+
+</body>
+</html>
