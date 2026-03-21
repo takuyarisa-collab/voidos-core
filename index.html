@@ -2,16 +2,144 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>VoidOS_Core_Monitor</title>
-    <link rel="stylesheet" href="style.css">
+    <style>
+        /* CSS: 視覚的侵食プロトコル */
+        body {
+            background-color: #000000;
+            color: #00FF41; /* image.pngのシステムグリーン */
+            font-family: 'Courier New', Courier, monospace;
+            margin: 0;
+            padding: 15px;
+            overflow: hidden;
+            line-height: 1.2;
+            text-shadow: 0 0 5px rgba(0, 255, 65, 0.7);
+            user-select: none;
+            -webkit-user-select: none;
+        }
+
+        #log-container {
+            height: 95vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-start;
+        }
+
+        .header {
+            border-bottom: 1px solid #00FF41;
+            padding-bottom: 8px;
+            margin-bottom: 10px;
+            font-weight: bold;
+            font-size: 0.9em;
+            letter-spacing: 1px;
+        }
+
+        #terminal {
+            flex-grow: 1;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-end;
+        }
+
+        .log-line {
+            margin-bottom: 4px;
+            font-size: 0.85em;
+            word-break: break-all;
+            animation: flicker 0.15s infinite;
+        }
+
+        .warning {
+            color: #FF0033; /* 警告用の赤 */
+            text-shadow: 0 0 5px #FF0033;
+        }
+
+        /* 走査線エフェクト */
+        #scanline {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.15) 50%),
+                        linear-gradient(90deg, rgba(255, 0, 0, 0.03), rgba(0, 255, 0, 0.01), rgba(0, 0, 255, 0.03));
+            background-size: 100% 3px, 2px 100%;
+            pointer-events: none;
+            z-index: 100;
+        }
+
+        @keyframes flicker {
+            0% { opacity: 0.98; }
+            50% { opacity: 1; }
+            100% { opacity: 0.96; }
+        }
+    </style>
 </head>
 <body>
     <div id="scanline"></div>
     <div id="log-container">
-        <div class="header">[LIVE_SYSTEM_MONITOR v0.2.0]</div>
+        <div class="header">[LIVE_SYSTEM_MONITOR_v0.2.0] STATUS: CONNECTED</div>
         <div id="terminal"></div>
     </div>
-    <script src="script.js"></script>
+
+    <script>
+        /* JS: 侵食ロジック・コア */
+        const terminal = document.getElementById('terminal');
+        let phase = 1; 
+
+        // デバイス情報の取得と加工
+        const getRawData = () => {
+            const now = new Date();
+            return [
+                `IDENTIFYING... [${navigator.platform}]`,
+                `TIMESTAMP... [${now.getHours()}:${now.getMinutes()}:${now.getSeconds()}.${now.getMilliseconds()}]`,
+                `BATTERY_LEVEL... [${Math.floor(Math.random() * 100)}%]`,
+                `RAM_ALLOCATION... [${navigator.deviceMemory || '8'}GB]`,
+                `SCREEN_RES... [${window.innerWidth}x${window.innerHeight}]`,
+                `VOID_CORE_SYNC... [STAGING]`,
+                `LOCAL_IP... [127.0.0.1]`,
+                `CACHE_PURGE... [READY]`
+            ];
+        };
+
+        const addLog = (forcedText = null, isWarning = false) => {
+            const line = document.createElement('div');
+            line.className = 'log-line' + (isWarning ? ' warning' : '');
+            
+            const data = getRawData();
+            let text = forcedText || "> " + data[Math.floor(Math.random() * data.length)];
+
+            // フェーズによる自動汚染
+            if (!forcedText) {
+                if (phase === 2 && Math.random() > 0.8) {
+                    text = "> ██████_INTERFERENCE_DETECTED";
+                } else if (phase === 3) {
+                    if (Math.random() > 0.4) {
+                        text = "> [VOID_OVERWRITE] " + Math.random().toString(36).substring(2, 10).toUpperCase();
+                    }
+                }
+            }
+
+            line.textContent = text;
+            terminal.appendChild(line);
+
+            // 古いログの削除（メモリ節約と演出）
+            if (terminal.childNodes.length > 30) {
+                terminal.removeChild(terminal.firstChild);
+            }
+        };
+
+        // 隠し味：タップ時の反応（無断アクセス警告）
+        document.addEventListener('touchstart', (e) => {
+            addLog(`[CRITICAL_WARNING: UNAUTHORIZED_TOUCH_AT_${Math.floor(e.touches[0].clientX)}x${Math.floor(e.touches[0].clientY)}]`, true);
+        });
+        document.addEventListener('mousedown', (e) => {
+            addLog(`[CRITICAL_WARNING: UNAUTHORIZED_INPUT_DETECTION]`, true);
+        });
+
+        // 進行管理
+        setInterval(addLog, 150);
+        setTimeout(() => { phase = 2; addLog(">> SYSTEM_STABILITY_DEGRADING...", true); }, 7000);
+        setTimeout(() => { phase = 3; addLog(">> VOID_CORE_TAKEOVER_INITIATED", true); }, 14000);
+
+    </script>
 </body>
 </html>
